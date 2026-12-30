@@ -839,9 +839,16 @@
         async function initCloud() {
             const dot = document.getElementById('cloud-dot');
             const text = document.getElementById('cloud-text');
-            try {
-                if (typeof __firebase_config === 'undefined') throw new Error('No cloud config');
-                const firebaseConfig = JSON.parse(__firebase_config);
+           try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCWpPQ2REaNQyDmCOIP5quxFtWaPcBfQVM",
+        authDomain: "phatppp-shop.firebaseapp.com",
+        projectId: "phatppp-shop",
+        storageBucket: "phatppp-shop.firebasestorage.app",
+        messagingSenderId: "367159240845",
+        appId: "1:367159240845:web:640339cbbf9bc575355ac4",
+        measurementId: "G-E14SEJQMM6"
+      };
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 const db = getFirestore(app);
