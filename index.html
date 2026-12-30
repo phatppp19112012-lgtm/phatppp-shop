@@ -23,6 +23,14 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: #020617;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.22), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.16), transparent 40%),
+                linear-gradient(180deg, rgba(2, 6, 23, 0.88) 0%, rgba(2, 6, 23, 0.96) 100%),
+                url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover, cover, cover, cover;
+            background-position: center, center, center, center;
+            background-attachment: fixed;
             color: #f8fafc;
         }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -135,6 +143,16 @@
                     </div>
                 </div>
 
+                <div id="vip199-catalog-banner" class="hidden bg-gradient-to-r from-amber-500/15 via-slate-900 to-indigo-500/15 border border-amber-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Kho Acc 199k Không Random</div>
+                        <div id="vip199-catalog-count" class="text-sm font-bold text-white mt-0.5">Đang hiển thị danh sách acc 199k để khách tự chọn.</div>
+                    </div>
+                    <button onclick="resetShopCatalog()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition shrink-0">
+                        ← Quay lại tất cả mốc giá
+                    </button>
+                </div>
+
                 <div id="account-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
             </section>
 
@@ -144,9 +162,9 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
                         <div>
                             <h2 class="text-xl font-bold text-white flex items-center gap-2">
-                                <i data-lucide="landmark" class="w-5 h-5 text-sky-400"></i> Nạp tiền Chuyển khoản / MoMo
+                                <i data-lucide="wallet" class="w-5 h-5 text-sky-400"></i> Nạp tiền VietQR / Thẻ Cào Viettel
                             </h2>
-                            <p class="text-sm text-slate-400 mt-1">Quét mã VietQR để nạp tự động đúng số tiền và nội dung chuyển khoản.</p>
+                            <p class="text-sm text-slate-400 mt-1">Hỗ trợ chuyển khoản ngân hàng qua VietQR và nạp thẻ cào Viettel (duyệt qua Admin).</p>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-right">
                             <span class="text-[11px] text-slate-400 block">Số dư ví của bạn</span>
@@ -163,7 +181,16 @@
                         </button>
                     </div>
 
-                    <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="mt-5 flex flex-wrap gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 w-fit">
+                        <button onclick="switchDepositMethod('bank')" id="dep-method-bank" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 text-white transition flex items-center gap-1.5">
+                            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> Chuyển khoản / VietQR
+                        </button>
+                        <button onclick="switchDepositMethod('card')" id="dep-method-card" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Nạp Thẻ Cào (Viettel...)
+                        </button>
+                    </div>
+
+                    <div id="deposit-panel-bank" class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-7 space-y-5">
                             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
                                 <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">1. Chọn mệnh giá cần nạp</label>
@@ -234,6 +261,75 @@
                             <p class="text-xs text-slate-400 leading-relaxed max-w-xs">
                                 Sau khi chuyển khoản, bấm <strong>"Tôi đã chuyển khoản"</strong>. Yêu cầu sẽ được gửi thẳng sang trang <strong>Admin</strong> để duyệt cộng tiền.
                             </p>
+                        </div>
+                    </div>
+
+                    <div id="deposit-panel-card" class="hidden mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="credit-card" class="w-4 h-4 text-emerald-400"></i> Nhập thông tin thẻ cào
+                                </h3>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">Admin duyệt tay</span>
+                            </div>
+
+                            <form onsubmit="submitCardTopup(event)" class="space-y-3 text-sm">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-xs text-slate-400 block mb-1">Nhà mạng *</label>
+                                        <select id="card-telco" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500">
+                                            <option value="VIETTEL">Viettel (Khuyên dùng)</option>
+                                            <option value="MOBIFONE">Mobifone</option>
+                                            <option value="VINAPHONE">Vinaphone</option>
+                                            <option value="ZING">Zing</option>
+                                            <option value="GARENA">Garena</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs text-slate-400 block mb-1">Mệnh giá *</label>
+                                        <select id="card-amount" onchange="updateCardReceivePreview()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:outline-none focus:border-emerald-500">
+                                            <option value="10000">10.000đ</option>
+                                            <option value="20000">20.000đ</option>
+                                            <option value="30000">30.000đ</option>
+                                            <option value="50000" selected>50.000đ</option>
+                                            <option value="100000">100.000đ</option>
+                                            <option value="200000">200.000đ</option>
+                                            <option value="500000">500.000đ</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="text-xs text-slate-400 block mb-1">Số Seri thẻ *</label>
+                                    <input type="text" id="card-serial" required placeholder="Nhập chính xác số seri trên thẻ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-emerald-500">
+                                </div>
+
+                                <div>
+                                    <label class="text-xs text-slate-400 block mb-1">Mã thẻ (PIN) *</label>
+                                    <input type="text" id="card-pin" required placeholder="Nhập mã nạp dưới lớp tráng bạc" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-emerald-500">
+                                </div>
+
+                                <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
+                                    <span class="text-slate-400">Thực nhận vào ví (chiết khấu 15%):</span>
+                                    <strong id="card-receive-preview" class="text-emerald-400 text-sm">42.500đ</strong>
+                                </div>
+
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/30">
+                                    <i data-lucide="send" class="w-4 h-4"></i> Gửi thẻ cào cho Admin duyệt
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs text-slate-300">
+                            <h4 class="font-bold text-white text-sm flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-sky-400"></i> Lưu ý khi nạp thẻ Viettel
+                            </h4>
+                            <ul class="space-y-2 list-disc list-inside text-slate-400 leading-relaxed">
+                                <li>Chọn đúng <strong class="text-white">nhà mạng</strong> và <strong class="text-white">mệnh giá</strong>, sai mệnh giá có thể bị từ chối.</li>
+                                <li>Kiểm tra kỹ <strong class="text-white">Số Seri</strong> và <strong class="text-white">Mã thẻ</strong> trước khi bấm gửi.</li>
+                                <li>Web chạy trực tiếp trên GitHub Pages chưa gắn API gạch thẻ tự động (do bảo mật key), nên thẻ sẽ gửi sang mục <strong class="text-amber-300">Duyệt nạp tiền</strong> ở trang Admin để chủ shop kiểm tra & cộng tiền.</li>
+                                <li>Muốn gạch thẻ tự động 100%, sau này bạn có thể nối backend (Node/PHP) với API của <em>thesieure / gachthe1s / doicard</em>.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -665,9 +761,9 @@
                 pool: []
             },
             {
-                id: "acc_199k",
+                id: "acc_199k_01",
                 type: "direct",
-                title: "Acc Mua Trực Tiếp VIP Tộc V4 Full + Kitsune",
+                title: "Acc VIP 199k #01 • Kitsune + Tộc V4 Full",
                 price: 199000,
                 level: "2550 (Max)",
                 beli: "50M+",
@@ -675,9 +771,60 @@
                 fruit: "Kitsune",
                 race: "Angel V4 Full",
                 sword: "CDK + Shark Anchor",
-                notes: "Show full thông số acc VIP, mua trực tiếp.",
+                notes: "Kho acc 199k không random - chọn từng acc riêng.",
                 username: "phat_199k_01",
                 password: "PhatPass#199",
+                status: "available",
+                pool: []
+            },
+            {
+                id: "acc_199k_02",
+                type: "direct",
+                title: "Acc VIP 199k #02 • Dragon West + Godhuman",
+                price: 199000,
+                level: "2550 (Max)",
+                beli: "65M+",
+                melee: "Godhuman",
+                fruit: "Dragon (Permanent)",
+                race: "Shark V4 Full",
+                sword: "True Triple Katana + Soul Guitar",
+                notes: "Kho acc 199k không random - chọn từng acc riêng.",
+                username: "phat_199k_02",
+                password: "PhatPass#199B",
+                status: "available",
+                pool: []
+            },
+            {
+                id: "acc_199k_03",
+                type: "direct",
+                title: "Acc VIP 199k #03 • Dough Awk + Cyborg V4",
+                price: 199000,
+                level: "2550 (Max)",
+                beli: "42M+",
+                melee: "Sanguine Art",
+                fruit: "Dough Awk",
+                race: "Cyborg V4 Full",
+                sword: "CDK + Kabucha",
+                notes: "Kho acc 199k không random - chọn từng acc riêng.",
+                username: "phat_199k_03",
+                password: "PhatPass#199C",
+                status: "available",
+                pool: []
+            },
+            {
+                id: "acc_199k_04",
+                type: "direct",
+                title: "Acc VIP 199k #04 • Gas + Ghoul V4 Full",
+                price: 199000,
+                level: "2550 (Max)",
+                beli: "58M+",
+                melee: "Godhuman",
+                fruit: "Gas",
+                race: "Ghoul V4 Full",
+                sword: "Shark Anchor + Skull Guitar",
+                notes: "Kho acc 199k không random - chọn từng acc riêng.",
+                username: "phat_199k_04",
+                password: "PhatPass#199D",
                 status: "available",
                 pool: []
             }
@@ -887,6 +1034,8 @@
 
         window.renderShop = () => {
             const grid = document.getElementById('account-grid');
+            const banner = document.getElementById('vip199-catalog-banner');
+            const bannerCount = document.getElementById('vip199-catalog-count');
             const q = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
             const list = state.accounts.filter(a => {
                 const mode = a.type || (a.price <= 49000 ? 'random' : 'direct');
@@ -899,6 +1048,12 @@
             if (list.length === 0) {
                 grid.innerHTML = `<div class="col-span-full text-center py-12 bg-slate-900/50 rounded-2xl border border-slate-800 text-slate-400 text-sm">Kho hiện đang trống hoặc không có acc khớp bộ lọc.</div>`;
                 return;
+            }
+
+            if (banner && bannerCount) {
+                const show199Banner = state.catalog199Mode || (Number(state.priceFilter) === 199000 && state.typeFilter === 'direct');
+                banner.classList.toggle('hidden', !show199Banner);
+                bannerCount.textContent = `Đang có ${list.length} acc 199k không random để khách chọn trực tiếp.`;
             }
 
             grid.innerHTML = list.map(a => {
@@ -936,9 +1091,42 @@
             lucide.createIcons();
         };
 
+        window.resetShopCatalog = () => {
+            state.catalog199Mode = false;
+            filterByType('all');
+            filterByPrice('all');
+        };
+
+        window.open199Catalog = () => {
+            state.catalog199Mode = true;
+            state.typeFilter = 'direct';
+            state.priceFilter = 199000;
+            document.querySelectorAll('.type-filter-btn').forEach(b => {
+                const active = b.dataset.type === 'direct';
+                b.className = active
+                    ? 'type-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white border border-indigo-500 transition'
+                    : 'type-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-500 transition';
+            });
+            document.querySelectorAll('.price-filter-btn').forEach(b => {
+                const active = Number(b.dataset.price) === 199000;
+                b.className = active
+                    ? 'price-filter-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-sky-600 text-white border border-sky-500 transition'
+                    : 'price-filter-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-500 transition';
+            });
+            renderShop();
+            document.getElementById('account-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Đã mở kho acc 199k không random!', 'info');
+        };
+
         window.initiatePurchase = (accId) => {
             const acc = state.accounts.find(a => a.id === accId);
             if (!acc || acc.status === 'sold') return;
+            const isDirect199 = Number(acc.price) === 199000 && (acc.type || 'direct') === 'direct';
+            const count199 = state.accounts.filter(a => Number(a.price) === 199000 && (a.type || 'direct') === 'direct').length;
+            if (isDirect199 && !state.catalog199Mode && count199 > 1) {
+                open199Catalog();
+                return;
+            }
             if (!state.customer) {
                 showToast('Vui lòng đăng nhập để mua acc!', 'warning');
                 openAuthModal('login');
@@ -1108,10 +1296,66 @@
             document.getElementById('qr-amount-label').textContent = formatVND(amt);
             document.getElementById('vietqr-img').src = `https://img.vietqr.io/image/MB-0987654321-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(memo)}&accountName=PHATPPP%20SHOP`;
         }
+        window.switchDepositMethod = (method) => {
+            const isBank = method === 'bank';
+            document.getElementById('deposit-panel-bank').classList.toggle('hidden', !isBank);
+            document.getElementById('deposit-panel-card').classList.toggle('hidden', isBank);
+            document.getElementById('dep-method-bank').className = isBank
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 text-white transition flex items-center gap-1.5'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+            document.getElementById('dep-method-card').className = !isBank
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition flex items-center gap-1.5'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+            lucide.createIcons();
+        };
+        window.updateCardReceivePreview = () => {
+            const val = Number(document.getElementById('card-amount')?.value || 50000);
+            const received = Math.round(val * 0.85);
+            const el = document.getElementById('card-receive-preview');
+            if (el) el.textContent = formatVND(received);
+        };
+        window.submitCardTopup = async (e) => {
+            e.preventDefault();
+            if (!state.customer) { showToast('Vui lòng đăng nhập trước khi nạp thẻ!', 'warning'); openAuthModal('login'); return; }
+            const telco = document.getElementById('card-telco').value;
+            const faceValue = Number(document.getElementById('card-amount').value);
+            const received = Math.round(faceValue * 0.85);
+            const serial = document.getElementById('card-serial').value.trim();
+            const pin = document.getElementById('card-pin').value.trim();
+            if (serial.length < 6 || pin.length < 6) {
+                showToast('Số seri hoặc mã thẻ không hợp lệ!', 'error');
+                return;
+            }
+            const now = new Date();
+            const req = {
+                userId: state.customer.uid,
+                userName: state.customer.name,
+                method: 'card',
+                telco,
+                faceValue,
+                amount: received,
+                serial,
+                pin,
+                memo: `THẺ ${telco} ${formatVND(faceValue)} • Seri: ${serial}`,
+                status: 'pending',
+                createdAt: Date.now(),
+                time: `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')} - ${now.getDate()}/${now.getMonth() + 1}`
+            };
+            if (state.firebaseReady && state.fbUser) {
+                await addDoc(collection(state.db, 'artifacts', state.appId, 'public', 'data', 'phatppp_topups'), req);
+            } else {
+                state.topups.unshift({ id: 'card_' + Date.now(), ...req });
+                renderProfileTab(); renderAdminDashboard();
+            }
+            document.getElementById('card-serial').value = '';
+            document.getElementById('card-pin').value = '';
+            showToast(`Đã gửi thẻ ${telco} ${formatVND(faceValue)} cho Admin duyệt!`, 'success');
+        };
         window.renderDepositTab = () => {
             document.getElementById('deposit-guest-warning').classList.toggle('hidden', !!state.customer);
             document.getElementById('deposit-balance').textContent = state.customer ? formatVND(state.customer.balance) : '0đ';
             updateVietQR();
+            updateCardReceivePreview();
         };
         window.submitTopupRequest = async () => {
             if (!state.customer) { showToast('Vui lòng đăng nhập trước!', 'warning'); openAuthModal('login'); return; }
@@ -1266,8 +1510,13 @@
             const renderTopupCard = (t) => `
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <div class="font-bold text-white text-sm">${t.userName} <span class="text-emerald-400 ml-1">+${formatVND(t.amount)}</span></div>
+                        <div class="font-bold text-white text-sm flex items-center gap-2 flex-wrap">
+                            <span>${t.userName}</span>
+                            <span class="text-emerald-400">+${formatVND(t.amount)}</span>
+                            ${t.method === 'card' ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">THẺ ${t.telco}</span>` : `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">BANK/QR</span>`}
+                        </div>
                         <div class="text-xs text-slate-400 font-mono mt-0.5">Nội dung: ${t.memo} • ${t.time}</div>
+                        ${t.method === 'card' ? `<div class="text-xs font-mono text-amber-300 mt-1">Seri: <strong>${t.serial}</strong> | PIN: <strong>${t.pin}</strong></div>` : ''}
                     </div>
                     <div class="flex items-center gap-2">
                         ${t.status === 'pending' ? `
